@@ -1,17 +1,9 @@
-# Build stage
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM python:3.12-slim
+
 WORKDIR /app
-COPY pom.xml .
-COPY src ./src
-RUN mvn clean package -DskipTests
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Run stage
-FROM eclipse-temurin:21-jre
-WORKDIR /app
-COPY --from=build /app/target/jdbc-iam-test-1.0-SNAPSHOT.jar app.jar
+COPY app.py .
 
-# Create a non-root user for security
-RUN groupadd -r appuser && useradd -r -g appuser appuser
-USER appuser
-
-ENTRYPOINT ["java", "-jar", "app.jar"]
+CMD ["python", "app.py"]
